@@ -29,13 +29,8 @@
                     <span class="input-icon-addon">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </span>
-                    <input
-                        type="text"
-                        name="search"
-                        class="form-control"
-                        placeholder="Cari nama anggota atau NIS..."
-                        value="{{ $search }}"
-                    >
+                    <input type="text" name="search" class="form-control" placeholder="Cari nama anggota atau NIS..."
+                        value="{{ $search }}">
                 </div>
             </div>
             <div class="col-6 col-md-3">
@@ -93,7 +88,15 @@
                                     <a href="{{ route('admin.members.show', $member) }}" class="btn btn-sm btn-swara-outline">
                                         Detail
                                     </a>
-                                    @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+                                    @if (in_array(auth()->user()->role, ['admin', 'pembina', 'pengurus']))
+                                        <form action="{{ route('admin.members.destroy', $member) }}" method="POST" class="m-0"
+                                            onsubmit="return confirm('Hapus anggota ini beserta akunnya?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-swara-delete">
+                                                <i class="fa-regular fa-trash-can"></i>Hapus
+                                            </button>
+                                        </form>
                                         <a href="{{ route('admin.members.edit', $member) }}" class="btn btn-sm btn-swara-edit">
                                             <i class="fa-regular fa-pen-to-square"></i>Edit
                                         </a>
@@ -113,7 +116,8 @@
         </div>
 
         @if ($members->hasPages())
-            <div class="p-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2" style="border-color: var(--swara-border) !important;">
+            <div class="p-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2"
+                style="border-color: var(--swara-border) !important;">
                 <div class="text-secondary small">
                     Menampilkan {{ $members->firstItem() }}–{{ $members->lastItem() }} dari {{ $members->total() }} anggota
                 </div>
