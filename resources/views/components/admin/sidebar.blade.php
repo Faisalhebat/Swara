@@ -43,7 +43,7 @@
                 <i class="fa-solid fa-music fa-fw"></i>
                 <span>Perpustakaan Lagu</span>
             </a>
-            @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+            @if (auth()->user()->role === 'admin')
                 <a href="{{ route('admin.skill-assessments.index') }}" class="swara-nav-link {{ request()->routeIs('admin.skill-assessments.*') ? 'active' : '' }}" title="Evaluasi Kemampuan" data-bs-toggle="tooltip" data-bs-placement="right">
                     <i class="fa-solid fa-award fa-fw"></i>
                     <span>Evaluasi Kemampuan</span>

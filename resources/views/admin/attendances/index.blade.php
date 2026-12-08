@@ -239,7 +239,7 @@
             <div class="text-secondary mb-3">
                 Belum ada jadwal latihan. Buat jadwal latihan terlebih dahulu untuk mencatat atau melihat rekap absensi.
             </div>
-            @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+            @if (auth()->user()->role === 'admin')
                 <a href="{{ route('admin.practice-sessions.create') }}" class="btn btn-swara">
                     <i class="fa-regular fa-calendar-plus me-2"></i>Buat Jadwal Latihan
                 </a>

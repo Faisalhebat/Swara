@@ -24,7 +24,7 @@
     </section>
 
     <div class="mb-3">
-        <h2 class="h3 fw-semibold text-dark mb-0">Riwayat Evaluasi dari Pembina</h2>
+        <h2 class="h3 fw-semibold text-dark mb-0">Riwayat Evaluasi dari Admin</h2>
     </div>
 
     <div class="d-flex flex-column gap-3">
@@ -32,7 +32,7 @@
             <article class="swara-card p-3 p-md-4">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 mb-3 pb-3 border-bottom" style="border-color: var(--swara-border) !important;">
                     <h3 class="h4 fw-semibold text-dark mb-0">{{ $assessment->assessment_date->translatedFormat('d F Y') }}</h3>
-                    <span class="small text-secondary">Dievaluasi oleh {{ $assessment->assessor?->name ?? 'Pembina' }}</span>
+                    <span class="small text-secondary">Dievaluasi oleh {{ $assessment->assessor?->name ?? 'Admin' }}</span>
                 </div>
 
                 <div class="row g-2 mb-3">

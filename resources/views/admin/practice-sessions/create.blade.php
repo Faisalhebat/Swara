@@ -9,7 +9,7 @@
         <div class="border-bottom pb-3 mb-4" style="border-color: var(--swara-border) !important;">
             <h2 class="h3 fw-bold text-dark mb-1">Informasi Sesi Latihan</h2>
             <p class="text-secondary small mb-0">
-                Hanya dapat dibuat atau diubah oleh Admin dan Pembina.
+                Hanya dapat dibuat atau diubah oleh Admin.
             </p>
         </div>
 

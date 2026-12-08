@@ -12,7 +12,7 @@
                 Kelola data siswa anggota dan status keanggotaan aktif di seluruh kelompok.
             </p>
         </div>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+        @if (auth()->user()->role === 'admin')
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('admin.members.create') }}" class="btn btn-swara">
                     <i class="fa-solid fa-user-plus me-2"></i>Tambah Anggota
@@ -88,7 +88,7 @@
                                     <a href="{{ route('admin.members.show', $member) }}" class="btn btn-sm btn-swara-outline">
                                         Detail
                                     </a>
-                                    @if (in_array(auth()->user()->role, ['admin', 'pembina', 'pengurus']))
+                                    @if (in_array(auth()->user()->role, ['admin', 'pengurus']))
                                         <form action="{{ route('admin.members.destroy', $member) }}" method="POST" class="m-0"
                                             onsubmit="return confirm('Hapus anggota ini beserta akunnya?')">
                                             @csrf

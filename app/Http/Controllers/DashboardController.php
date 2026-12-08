@@ -73,7 +73,7 @@ class DashboardController extends Controller
             ));
         }
 
-        // Dashboard Pengelola (admin, pembina, pengurus)
+        // Dashboard Pengelola (admin, pengurus)
         $activeMembersCount = Member::where('membership_status', 'active')->count();
         $groupsCount = Group::count();
         $monthlySessionsCount = PracticeSession::whereMonth('practice_date', now()->month)

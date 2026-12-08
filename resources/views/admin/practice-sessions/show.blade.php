@@ -24,7 +24,7 @@
             <a href="{{ route('admin.attendances.index', ['practice_session_id' => $practiceSession->id]) }}" class="btn btn-swara">
                 <i class="fa-solid fa-clipboard-check me-2"></i>Catat Absensi Sesi Ini
             </a>
-            @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+            @if (auth()->user()->role === 'admin')
                 <a href="{{ route('admin.practice-sessions.edit', $practiceSession) }}" class="btn btn-swara-outline">Edit</a>
             @endif
         </div>

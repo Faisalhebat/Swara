@@ -102,7 +102,7 @@
                         <h2 class="h3 fw-bold text-dark mb-0">Evaluasi Kemampuan Saya</h2>
                         <div class="text-secondary small">
                             @if ($latestAssessment)
-                                Penilaian terbaru oleh Pembina ({{ $latestAssessment->assessment_date->translatedFormat('d F Y') }})
+                                Penilaian terbaru oleh Admin ({{ $latestAssessment->assessment_date->translatedFormat('d F Y') }})
                             @else
                                 Belum ada penilaian kemampuan
                             @endif
@@ -133,7 +133,7 @@
                 </div>
 
                 <div class="text-secondary small">
-                    <strong>Catatan Pembina:</strong>
+                    <strong>Catatan Admin:</strong>
                     {{ $latestAssessment?->evaluation_notes ?? 'Belum ada catatan evaluasi.' }}
                 </div>
             </div>

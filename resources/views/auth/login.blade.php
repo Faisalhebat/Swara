@@ -176,7 +176,7 @@
 
                 <h2 class="h3 fw-bold text-dark mb-1">Masuk ke Akun Anda</h2>
                 <p class="text-secondary small mb-3">
-                    Gunakan email dan kata sandi yang diberikan oleh Admin atau Pembina.
+                    Gunakan email dan kata sandi yang diberikan oleh Admin.
                 </p>
 
                 @if (session('success'))
@@ -201,7 +201,7 @@
                             <i class="fa-regular fa-circle-exclamation mt-1"></i>
                             <div>
                                 <div class="fw-semibold">{{ $errors->first() }}</div>
-                                <div class="small mt-1">Periksa kembali kredensial Anda atau hubungi Pembina jika lupa kata sandi.</div>
+                                <div class="small mt-1">Periksa kembali kredensial Anda atau hubungi Admin jika lupa kata sandi.</div>
                             </div>
                         </div>
                         <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Tutup"></button>
@@ -245,7 +245,7 @@
                 </form>
 
                 <div class="text-center text-secondary small mt-4 pt-3 border-top">
-                    Belum memiliki akun? Hubungi Admin atau Pembina Seni Budaya Angklung sekolah untuk pembuatan akun.
+                    Belum memiliki akun? Hubungi Admin Seni Budaya Angklung sekolah untuk pembuatan akun.
                 </div>
             </div>
         </div>

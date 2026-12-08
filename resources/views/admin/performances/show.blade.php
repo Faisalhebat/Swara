@@ -9,7 +9,7 @@
         <a href="{{ route('admin.performances.index') }}" class="link-secondary text-decoration-none">
             <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Kembali ke Daftar Pertunjukan
         </a>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+        @if (auth()->user()->role === 'admin')
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('admin.performances.edit', $performance) }}" class="btn btn-swara-edit">
                     <i class="fa-regular fa-pen-to-square"></i>Edit Pertunjukan
@@ -71,7 +71,7 @@
                     <div class="alert alert-danger" role="alert">{{ $errors->first('member_id') }}</div>
                 @endif
 
-                @if (in_array(auth()->user()->role, ['admin', 'pembina', 'pengurus'], true))
+                @if (in_array(auth()->user()->role, ['admin', 'pengurus'], true))
                     @if ($availableMembers->isNotEmpty())
                         <form action="{{ route('admin.performances.participants.store', $performance) }}" method="POST" class="row g-2 align-items-end mb-4">
                             @csrf
@@ -102,7 +102,7 @@
                                 <th>Nama Anggota</th>
                                 <th>Kelas</th>
                                 <th>Kelompok</th>
-                                @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+                                @if (auth()->user()->role === 'admin')
                                     <th>Aksi</th>
                                 @endif
                             </tr>
@@ -113,7 +113,7 @@
                                     <td class="fw-semibold text-dark">{{ $performanceMember->member->user?->name ?? 'Nama tidak tersedia' }}</td>
                                     <td>{{ $performanceMember->member->class ?: '-' }}</td>
                                     <td>{{ $performanceMember->member->group?->name ?? '-' }}</td>
-                                    @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+                                    @if (auth()->user()->role === 'admin')
                                         <td>
                                             <form
                                                 action="{{ route('admin.performances.participants.destroy', [$performance, $performanceMember]) }}"
@@ -135,7 +135,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ in_array(auth()->user()->role, ['admin', 'pembina', 'pengurus'], true) ? 4 : 3 }}" class="text-center text-secondary py-4">
+                                    <td colspan="{{ in_array(auth()->user()->role, ['admin', 'pengurus'], true) ? 4 : 3 }}" class="text-center text-secondary py-4">
                                         Belum ada peserta yang terdaftar.
                                     </td>
                                 </tr>

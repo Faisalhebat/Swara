@@ -10,7 +10,7 @@
             <h2 class="h2 fw-bold text-dark mb-1">Koleksi Lagu &amp; Aransemen</h2>
             <p class="text-secondary mb-0">Daftar lagu daerah dan nasional beserta tingkat kesulitan untuk latihan dan pertunjukan.</p>
         </div>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+        @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.songs.create') }}" class="btn btn-swara flex-shrink-0">
                 <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah Lagu
             </a>
@@ -69,7 +69,7 @@
                     </p>
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto pt-3 border-top" style="border-color: var(--swara-border) !important;">
                         <a href="{{ route('admin.songs.show', $song) }}" class="btn btn-sm btn-swara">Lihat Detail</a>
-                        @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+                        @if (auth()->user()->role === 'admin')
                             <div class="d-flex align-items-center gap-2 ms-auto">
                                 <a href="{{ route('admin.songs.edit', $song) }}" class="btn btn-sm btn-swara-edit"><i class="fa-regular fa-pen-to-square"></i>Edit</a>
                                 <form action="{{ route('admin.songs.destroy', $song) }}" method="POST" class="m-0" data-confirm="Hapus lagu ini beserta semua materinya?">

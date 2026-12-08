@@ -10,7 +10,7 @@
             <div class="pb-3 mb-4 border-bottom" style="border-color: var(--swara-border) !important;">
                 <h2 class="h3 fw-bold text-dark mb-1">Tambah Anggota &amp; Akun Baru</h2>
                 <p class="text-secondary small mb-0">
-                    Akun Anggota maupun Pengurus dibuat langsung oleh Admin atau Pembina.
+                    Akun Anggota maupun Pengurus dibuat langsung oleh Admin.
                 </p>
             </div>
 

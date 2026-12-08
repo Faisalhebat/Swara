@@ -10,7 +10,7 @@
             <h2 class="h2 fw-bold text-dark mb-1">Daftar Pertunjukan</h2>
             <p class="text-secondary mb-0">Kelola acara, peserta, dan pencapaian tim angklung.</p>
         </div>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+        @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.performances.create') }}" class="btn btn-swara flex-shrink-0">
                 <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah Pertunjukan
             </a>

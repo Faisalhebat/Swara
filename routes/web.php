@@ -24,17 +24,20 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+// Hanya dapat diakses oleh pengguna yang belum login (tamu)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
 
+// Wajib login terlebih dahulu untuk mengakses semua fitur di bawah ini
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::prefix('admin')->name('admin.')->middleware('role:admin,pembina')->group(function () {
+    // Hak akses khusus Admin: kelola lagu, evaluasi kemampuan, CRUD pertunjukan, dan hapus peserta
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::resource('songs', AdminSongController::class)->except(['index', 'show']);
         Route::resource('skill-assessments', AdminSkillAssessmentController::class)->except(['destroy']);
         Route::resource('performances', PerformanceController::class)->except(['index', 'show']);
@@ -43,7 +46,8 @@ Route::middleware('auth')->group(function () {
             ->name('performances.participants.destroy');
     });
 
-    Route::prefix('admin')->name('admin.')->middleware('role:admin,pembina,pengurus')->group(function () {
+    // Hak akses Pengelola (Admin & Pengurus): anggota, galeri, jadwal, absensi, lihat lagu/pertunjukan, tambah peserta
+    Route::prefix('admin')->name('admin.')->middleware('role:admin,pengurus')->group(function () {
         Route::resource('members', MemberController::class);
         Route::resource('galleries', GalleryController::class);
         Route::resource('practice-sessions', PracticeSessionController::class);
@@ -60,6 +64,7 @@ Route::middleware('auth')->group(function () {
             ->name('performances.participants.store');
     });
 
+    // Hak akses khusus Anggota: hanya melihat jadwal, absensi pribadi, galeri, evaluasi pribadi, lagu, dan pertunjukan
     Route::prefix('anggota')->name('anggota.')->middleware('role:anggota')->group(function () {
         Route::get('practice-sessions', [AnggotaPracticeSessionController::class, 'index'])->name('practice-sessions.index');
         Route::get('attendances', [AnggotaAttendanceController::class, 'index'])->name('attendances.index');
@@ -69,20 +74,4 @@ Route::middleware('auth')->group(function () {
         Route::resource('songs', AnggotaSongController::class)->only(['index', 'show']);
         Route::resource('performances', AnggotaPerformanceController::class)->only(['index', 'show']);
     });
-
-    Route::middleware('role:admin')->get('/admin/area', function () {
-        return response('Area Admin');
-    })->name('admin.area');
-
-    Route::middleware('role:admin,pembina')->get('/pembina/area', function () {
-        return response('Area Pembina');
-    })->name('pembina.area');
-
-    Route::middleware('role:admin,pembina,pengurus')->get('/pengurus/area', function () {
-        return response('Area Pengurus');
-    })->name('pengurus.area');
-
-    Route::middleware('role:admin,pembina,pengurus,anggota')->get('/anggota/area', function () {
-        return response('Area Anggota');
-    })->name('anggota.area');
 });

@@ -7,7 +7,7 @@
 @section('content')
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
         <a href="{{ route('admin.songs.index') }}" class="btn btn-swara-outline align-self-start">Kembali ke Perpustakaan</a>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina'], true))
+        @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.songs.edit', $song) }}" class="btn btn-swara-outline align-self-start align-self-sm-auto">
                 <i class="fa-regular fa-pen-to-square me-2" aria-hidden="true"></i>Edit Lagu
             </a>

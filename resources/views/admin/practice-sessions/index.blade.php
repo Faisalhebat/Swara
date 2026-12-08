@@ -12,7 +12,7 @@
                 Informasi sesi latihan rutin dan gladi persiapan pertunjukan.
             </p>
         </div>
-        @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+        @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.practice-sessions.create') }}" class="btn btn-swara">
                 <i class="fa-regular fa-calendar-plus me-2"></i>Tambah Jadwal
             </a>
@@ -80,7 +80,7 @@
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <a href="{{ route('admin.practice-sessions.show', $session) }}" class="btn btn-sm btn-swara-outline">Detail</a>
-                                    @if (in_array(auth()->user()->role, ['admin', 'pembina']))
+                                    @if (auth()->user()->role === 'admin')
                                         <a href="{{ route('admin.practice-sessions.edit', $session) }}" class="btn btn-sm btn-swara-edit">
                                             <i class="fa-regular fa-pen-to-square"></i>Edit
                                         </a>
