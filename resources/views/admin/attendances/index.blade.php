@@ -118,30 +118,37 @@
                 'present' => $existingAttendances->where('status', 'present')->count(),
                 'sick' => $existingAttendances->where('status', 'sick')->count(),
                 'permitted' => $existingAttendances->where('status', 'permitted')->count(),
+                'dispensation' => $existingAttendances->where('status', 'dispensation')->count(),
                 'absent' => $existingAttendances->where('status', 'absent')->count(),
             ];
         @endphp
 
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-md-3">
+        <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+            <div class="col">
                 <div class="swara-card p-3 text-center">
                     <div class="text-secondary small">Hadir</div>
                     <div class="h2 fw-bold text-success mb-0">{{ $recapCounts['present'] }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col">
                 <div class="swara-card p-3 text-center">
                     <div class="text-secondary small">Sakit</div>
                     <div class="h2 fw-bold text-warning mb-0">{{ $recapCounts['sick'] }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col">
                 <div class="swara-card p-3 text-center">
                     <div class="text-secondary small">Izin</div>
                     <div class="h2 fw-bold text-primary mb-0">{{ $recapCounts['permitted'] }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col">
+                <div class="swara-card p-3 text-center">
+                    <div class="text-secondary small">Dispen</div>
+                    <div class="h2 fw-bold text-info mb-0">{{ $recapCounts['dispensation'] }}</div>
+                </div>
+            </div>
+            <div class="col">
                 <div class="swara-card p-3 text-center">
                     <div class="text-secondary small">Alpa</div>
                     <div class="h2 fw-bold text-danger mb-0">{{ $recapCounts['absent'] }}</div>
@@ -179,7 +186,12 @@
                                 @endphp
                                 <tr>
                                     <td class="text-secondary">{{ $index + 1 }}</td>
-                                    <td class="fw-semibold text-dark">{{ $member->user?->name ?? '-' }}</td>
+                                    <td class="fw-semibold text-dark">
+                                        {{ $member->user?->name ?? '-' }}
+                                        @if ($member->membership_status !== 'active')
+                                            <span class="badge bg-secondary-lt ms-1">Tidak Aktif</span>
+                                        @endif
+                                    </td>
                                     <td class="text-secondary">{{ $member->group?->name ?? '-' }}</td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1" role="group" aria-label="Status Kehadiran">

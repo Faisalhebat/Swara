@@ -42,7 +42,6 @@ class WeeklyAttendanceExport implements FromCollection, ShouldAutoSize, WithHead
                 $member->group?->name ?? '-',
             ];
 
-            $presentCount = 0;
             $notesList = [];
 
             foreach ($this->sessions as $session) {
@@ -60,9 +59,6 @@ class WeeklyAttendanceExport implements FromCollection, ShouldAutoSize, WithHead
                 $attendance = $this->attendancesBySessionAndMember->get($session->id.'_'.$member->id);
                 if ($attendance) {
                     $row[] = $statusLabels[$attendance->status] ?? $attendance->status;
-                    if ($attendance->status === 'present') {
-                        $presentCount++;
-                    }
                     if (! empty($attendance->notes)) {
                         $notesList[] = $session->practice_date->format('d/m').': '.$attendance->notes;
                     }
@@ -71,7 +67,6 @@ class WeeklyAttendanceExport implements FromCollection, ShouldAutoSize, WithHead
                 }
             }
 
-            $row[] = $presentCount;
             $row[] = implode('; ', $notesList) ?: '-';
 
             $rows->push($row);
@@ -88,7 +83,6 @@ class WeeklyAttendanceExport implements FromCollection, ShouldAutoSize, WithHead
             $headings[] = $session->title.' ('.$session->practice_date->format('d/m/Y').')';
         }
 
-        $headings[] = 'Total Hadir';
         $headings[] = 'Catatan';
 
         return $headings;

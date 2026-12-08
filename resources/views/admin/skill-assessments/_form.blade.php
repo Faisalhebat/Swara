@@ -3,7 +3,7 @@
         <h2 class="h3 fw-semibold text-dark mb-1">
             {{ $assessment ? 'Perbarui Evaluasi Kemampuan Anggota' : 'Catat Evaluasi Kemampuan Anggota' }}
         </h2>
-        <p class="text-secondary mb-0">Nilai setiap aspek dari 1 sampai 5. Skor gabungan diisi manual dengan rentang 0 sampai 5.</p>
+        <p class="text-secondary mb-0">Nilai setiap aspek dari 1 sampai 5. Skor gabungan dihitung otomatis dari rata-rata ketiganya.</p>
     </div>
 
     @if ($members->isEmpty())
@@ -102,23 +102,6 @@
                     value="{{ old('teamwork', $assessment?->teamwork) }}"
                 >
                 @error('teamwork')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label for="overall_score" class="form-label fw-semibold">Skor Gabungan (0–5)</label>
-                <input
-                    id="overall_score"
-                    type="number"
-                    name="overall_score"
-                    class="form-control @error('overall_score') is-invalid @enderror"
-                    min="0"
-                    max="5"
-                    step="0.01"
-                    value="{{ old('overall_score', $assessment?->overall_score) }}"
-                >
-                @error('overall_score')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>

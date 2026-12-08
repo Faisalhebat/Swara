@@ -33,7 +33,7 @@ class MemberController extends Controller
             })
             ->when($groupId > 0, fn ($query) => $query->where('group_id', $groupId))
             ->when(in_array($status, ['active', 'inactive'], true), fn ($query) => $query->where('membership_status', $status))
-            ->latest()
+            ->orderBy('id', 'asc')
             ->paginate(10)
             ->withQueryString();
 

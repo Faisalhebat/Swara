@@ -49,7 +49,6 @@ class AttendanceController extends Controller
         $selectedSession = $sessions->firstWhere('id', $selectedSessionId) ?? $defaultWednesdaySession;
 
         $members = Member::with(['user', 'group'])
-            ->where('membership_status', 'active')
             ->orderBy('id')
             ->get();
 
@@ -176,7 +175,6 @@ class AttendanceController extends Controller
             ->get();
 
         $members = Member::with(['user', 'group'])
-            ->where('membership_status', 'active')
             ->orderBy('id')
             ->get();
 

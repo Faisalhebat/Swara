@@ -136,14 +136,126 @@
             border-color: #c8bcb0;
             color: #2c2824;
         }
+        .swara-toast-container {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 1090;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            max-width: 380px;
+            width: calc(100% - 2.5rem);
+            pointer-events: none;
+        }
+        .swara-toast {
+            pointer-events: auto;
+            position: relative;
+            overflow: hidden;
+            background-color: #ffffff;
+            border: 1px solid var(--swara-border);
+            border-radius: 12px;
+            box-shadow: 0 10px 28px rgba(44, 40, 36, 0.12);
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            animation: swaraToastIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .swara-toast.hiding {
+            animation: swaraToastOut 0.25s ease forwards;
+        }
+        .swara-toast-icon {
+            font-size: 1.15rem;
+            margin-top: 0.1rem;
+            flex-shrink: 0;
+        }
+        .swara-toast--success .swara-toast-icon {
+            color: #198754;
+        }
+        .swara-toast--error .swara-toast-icon {
+            color: #dc3545;
+        }
+        .swara-toast-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 100%;
+            transform-origin: left;
+            animation: swaraToastProgress 4s linear forwards;
+        }
+        .swara-toast--success .swara-toast-progress {
+            background-color: #198754;
+        }
+        .swara-toast--error .swara-toast-progress {
+            background-color: #dc3545;
+        }
+        @keyframes swaraToastIn {
+            from { opacity: 0; transform: translateX(110%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes swaraToastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(110%); }
+        }
+        @keyframes swaraToastProgress {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
     </style>
     @stack('styles')
 </head>
 <body class="@yield('body_class')">
+    @if (session('success') || session('error'))
+        <div class="swara-toast-container" aria-live="polite" aria-atomic="true">
+            @if (session('success'))
+                <div class="swara-toast swara-toast--success" role="status">
+                    <i class="fa-solid fa-circle-check swara-toast-icon"></i>
+                    <div class="flex-grow-1 small fw-medium text-dark lh-base">{{ session('success') }}</div>
+                    <button type="button" class="btn-close btn-sm swara-toast-close" aria-label="Tutup"></button>
+                    <div class="swara-toast-progress"></div>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="swara-toast swara-toast--error" role="alert">
+                    <i class="fa-solid fa-circle-exclamation swara-toast-icon"></i>
+                    <div class="flex-grow-1 small fw-medium text-dark lh-base">{{ session('error') }}</div>
+                    <button type="button" class="btn-close btn-sm swara-toast-close" aria-label="Tutup"></button>
+                    <div class="swara-toast-progress"></div>
+                </div>
+            @endif
+        </div>
+    @endif
+
     @yield('layout')
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+    <script>
+        $(function () {
+            function dismissToast($toast) {
+                if (!$toast.length || $toast.hasClass('hiding')) {
+                    return;
+                }
+                $toast.addClass('hiding');
+                setTimeout(function () {
+                    $toast.remove();
+                }, 260);
+            }
+
+            $('.swara-toast').each(function () {
+                const $toast = $(this);
+                setTimeout(function () {
+                    dismissToast($toast);
+                }, 4000);
+            });
+
+            $(document).on('click', '.swara-toast-close', function () {
+                dismissToast($(this).closest('.swara-toast'));
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

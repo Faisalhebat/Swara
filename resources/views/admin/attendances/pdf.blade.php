@@ -79,7 +79,7 @@
                         <small>{{ $session->practice_date->format('d/m/Y') }}</small>
                     </th>
                 @endforeach
-                <th class="text-center" style="width: 55px;">Total Hadir</th>
+                <th>Catatan</th>
             </tr>
         </thead>
         <tbody>
@@ -93,7 +93,7 @@
                 ];
             @endphp
             @forelse ($members as $index => $member)
-                @php $presentCount = 0; @endphp
+                @php $notesList = []; @endphp
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
                     <td>{{ $member->user?->name ?? '-' }}</td>
@@ -110,8 +110,8 @@
                                 @php $att = $attendancesBySessionAndMember->get($session->id . '_' . $member->id); @endphp
                                 @if ($att)
                                     @php
-                                        if ($att->status === 'present') {
-                                            $presentCount++;
+                                        if (! empty($att->notes)) {
+                                            $notesList[] = $session->practice_date->format('d/m') . ': ' . $att->notes;
                                         }
                                         $info = $statusLabels[$att->status] ?? ['label' => $att->status, 'class' => ''];
                                     @endphp
@@ -122,7 +122,7 @@
                             @endif
                         </td>
                     @endforeach
-                    <td class="text-center"><strong>{{ $presentCount }}</strong></td>
+                    <td>{{ implode('; ', $notesList) ?: '-' }}</td>
                 </tr>
             @empty
                 <tr>

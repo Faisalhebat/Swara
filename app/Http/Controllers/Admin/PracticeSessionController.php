@@ -29,7 +29,7 @@ class PracticeSessionController extends Controller
                         ->orWhere('location', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('practice_date', 'desc')
+            ->orderBy('practice_date', 'asc')
             ->paginate(10)
             ->withQueryString();
 

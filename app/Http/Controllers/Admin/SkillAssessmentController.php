@@ -59,6 +59,7 @@ class SkillAssessmentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validatedData = $this->validateAssessmentData($request);
+        $validatedData['overall_score'] = round(($validatedData['note_accuracy'] + $validatedData['tempo'] + $validatedData['teamwork']) / 3, 2);
         $validatedData['assessed_by'] = Auth::id();
         $assessment = SkillAssessment::create($validatedData);
 
@@ -88,6 +89,7 @@ class SkillAssessmentController extends Controller
     public function update(Request $request, SkillAssessment $skillAssessment): RedirectResponse
     {
         $validatedData = $this->validateAssessmentData($request);
+        $validatedData['overall_score'] = round(($validatedData['note_accuracy'] + $validatedData['tempo'] + $validatedData['teamwork']) / 3, 2);
         $skillAssessment->update($validatedData);
 
         return redirect()->route('admin.skill-assessments.show', $skillAssessment)
