@@ -12,13 +12,18 @@
         @forelse ($galleries as $gallery)
             <div class="col-12 col-sm-6 col-lg-4">
                 <div class="swara-card overflow-hidden h-100 d-flex flex-column">
-                    <div style="height: 200px; background-color: var(--swara-cream-soft); overflow: hidden;">
+                    <div class="position-relative" style="height: 200px; background-color: var(--swara-cream-soft); overflow: hidden;">
                         <img
                             src="{{ asset('storage/' . $gallery->file_path) }}"
                             alt="{{ $gallery->title }}"
                             class="w-100 h-100"
                             style="object-fit: cover;"
                         >
+                        @if ($gallery->photos_count > 0)
+                            <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 end-0 m-2">
+                                <i class="fa-regular fa-images me-1"></i>+{{ $gallery->photos_count }} foto
+                            </span>
+                        @endif
                     </div>
                     <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
                         <div>

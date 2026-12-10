@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Models\GalleryPhoto;
 use App\Models\Performance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,12 +22,13 @@ class GalleryController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $galleries = Gallery::with(['uploader', 'performance'])
+            ->withCount('photos')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where('title', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
             })
             ->latest()
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
 
         return view('admin.galleries.index', compact('galleries', 'search'));
@@ -73,7 +75,7 @@ class GalleryController extends Controller
      */
     public function show(Gallery $gallery): View
     {
-        $gallery->load(['uploader', 'performance']);
+        $gallery->load(['uploader', 'performance', 'photos']);
 
         return view('admin.galleries.show', compact('gallery'));
     }
@@ -120,12 +122,60 @@ class GalleryController extends Controller
     }
 
     /**
+     * Store additional photos for the specified gallery item.
+     */
+    public function storePhotos(Request $request, Gallery $gallery): RedirectResponse
+    {
+        $validated = $request->validate([
+            'photos' => ['required', 'array', 'min:1'],
+            'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'caption' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $count = 0;
+        foreach ($request->file('photos', []) as $photoFile) {
+            $filePath = $photoFile->store('galleries', 'public');
+            $gallery->photos()->create([
+                'file_path' => $filePath,
+                'caption' => $validated['caption'] ?? null,
+            ]);
+            $count++;
+        }
+
+        return redirect()->route('admin.galleries.show', $gallery)
+            ->with('success', "{$count} foto berhasil ditambahkan ke dokumentasi.");
+    }
+
+    /**
+     * Remove a specific photo from the specified gallery item.
+     */
+    public function destroyPhoto(Gallery $gallery, GalleryPhoto $photo): RedirectResponse
+    {
+        abort_if($photo->gallery_id !== $gallery->id, 404);
+
+        if ($photo->file_path && Storage::disk('public')->exists($photo->file_path)) {
+            Storage::disk('public')->delete($photo->file_path);
+        }
+
+        $photo->delete();
+
+        return redirect()->route('admin.galleries.show', $gallery)
+            ->with('success', 'Foto dokumentasi berhasil dihapus.');
+    }
+
+    /**
      * Remove the specified gallery item from storage.
      */
     public function destroy(Gallery $gallery): RedirectResponse
     {
         if ($gallery->file_path && Storage::disk('public')->exists($gallery->file_path)) {
             Storage::disk('public')->delete($gallery->file_path);
+        }
+
+        foreach ($gallery->photos as $photo) {
+            if ($photo->file_path && Storage::disk('public')->exists($photo->file_path)) {
+                Storage::disk('public')->delete($photo->file_path);
+            }
         }
 
         $gallery->delete();

@@ -21,7 +21,7 @@
 
     <div class="swara-card p-3 mb-4">
         <form action="{{ route('admin.practice-sessions.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-12 col-md-8">
+            <div class="col-12 col-md-5">
                 <div class="input-icon">
                     <span class="input-icon-addon">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -35,8 +35,25 @@
                     >
                 </div>
             </div>
-            <div class="col-12 col-md-4 d-flex justify-content-md-end">
-                <button type="submit" class="btn btn-swara-outline">Cari Jadwal</button>
+            <div class="col-12 col-sm-6 col-md-3">
+                <input
+                    type="date"
+                    name="date"
+                    class="form-control"
+                    value="{{ $date }}"
+                    aria-label="Cari berdasarkan tanggal"
+                    onchange="this.form.submit()"
+                >
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 d-flex flex-wrap flex-sm-nowrap gap-2 justify-content-md-end">
+                <select name="sort" class="form-select" style="max-width: 210px;" onchange="this.form.submit()" aria-label="Urutkan berdasarkan tanggal">
+                    <option value="asc" {{ $sort === 'asc' ? 'selected' : '' }}>Tanggal: Terlama → Terbaru</option>
+                    <option value="desc" {{ $sort === 'desc' ? 'selected' : '' }}>Tanggal: Terbaru → Terlama</option>
+                </select>
+                <button type="submit" class="btn btn-swara-outline flex-shrink-0">Cari Jadwal</button>
+                @if ($search !== '' || $date !== '')
+                    <a href="{{ route('admin.practice-sessions.index', ['sort' => $sort]) }}" class="btn btn-swara-outline flex-shrink-0">Reset</a>
+                @endif
             </div>
         </form>
     </div>
@@ -84,6 +101,14 @@
                                         <a href="{{ route('admin.practice-sessions.edit', $session) }}" class="btn btn-sm btn-swara-edit">
                                             <i class="fa-regular fa-pen-to-square"></i>Edit
                                         </a>
+                                        <form action="{{ route('admin.practice-sessions.destroy', $session) }}" method="POST" class="m-0"
+                                            onsubmit="return confirm('Hapus jadwal latihan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-swara-delete">
+                                                <i class="fa-regular fa-trash-can"></i>Hapus
+                                            </button>
+                                        </form>
                                     @endif
                                 </div>
                             </td>

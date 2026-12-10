@@ -50,9 +50,12 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('role:admin,pengurus')->group(function () {
         Route::resource('members', MemberController::class);
         Route::resource('galleries', GalleryController::class);
+        Route::post('galleries/{gallery}/photos', [GalleryController::class, 'storePhotos'])->name('galleries.photos.store');
+        Route::delete('galleries/{gallery}/photos/{photo}', [GalleryController::class, 'destroyPhoto'])
+            ->scopeBindings()
+            ->name('galleries.photos.destroy');
         Route::resource('practice-sessions', PracticeSessionController::class);
-        Route::patch('practice-sessions/{practice_session}/status', [PracticeSessionController::class, 'updateStatus'])
-            ->name('practice-sessions.update-status');
+        Route::patch('practice-sessions/{practice_session}/status', [PracticeSessionController::class, 'updateStatus'])->name('practice-sessions.update-status');
         Route::get('attendances', [AttendanceController::class, 'index'])->name('attendances.index');
         Route::post('attendances', [AttendanceController::class, 'store'])->name('attendances.store');
         Route::get('attendances/export-excel', [AttendanceController::class, 'exportExcel'])->name('attendances.export-excel');

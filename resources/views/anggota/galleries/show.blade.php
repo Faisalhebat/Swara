@@ -23,4 +23,29 @@
 
         <p class="text-secondary mb-0">{{ $gallery->description ?: 'Tidak ada keterangan.' }}</p>
     </div>
+
+    @if ($gallery->photos->isNotEmpty())
+        <div class="swara-card p-4 mx-auto mt-4" style="max-width: 860px;">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3" style="border-color: var(--swara-border) !important;">
+                <h2 class="h4 fw-bold text-dark mb-0">Foto Dokumentasi Lainnya</h2>
+                <span class="badge bg-light text-dark border">{{ $gallery->photos->count() }} Foto</span>
+            </div>
+            <div class="row g-3">
+                @foreach ($gallery->photos as $photo)
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column" style="border-color: var(--swara-border) !important; background-color: var(--swara-cream-soft);">
+                            <a href="{{ asset('storage/' . $photo->file_path) }}" target="_blank" class="d-block" style="height: 150px; overflow: hidden;">
+                                <img src="{{ asset('storage/' . $photo->file_path) }}" alt="{{ $photo->caption ?: $gallery->title }}" class="w-100 h-100" style="object-fit: cover;">
+                            </a>
+                            @if ($photo->caption)
+                                <div class="p-2 bg-white small text-secondary text-truncate" title="{{ $photo->caption }}">
+                                    {{ $photo->caption }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 @endsection

@@ -19,6 +19,8 @@ class PracticeSessionController extends Controller
     public function index(Request $request): View
     {
         $search = $request->string('search')->trim()->value();
+        $date = $request->string('date')->trim()->value();
+        $sort = $request->input('sort') === 'desc' ? 'desc' : 'asc';
 
         $sessions = PracticeSession::withCount([
             'attendances as present_count' => fn ($q) => $q->where('status', 'present'),
@@ -29,11 +31,12 @@ class PracticeSessionController extends Controller
                         ->orWhere('location', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('practice_date', 'asc')
+            ->when($date !== '', fn ($query) => $query->whereDate('practice_date', $date))
+            ->orderBy('practice_date', $sort)
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.practice-sessions.index', compact('sessions', 'search'));
+        return view('admin.practice-sessions.index', compact('sessions', 'search', 'date', 'sort'));
     }
 
     /**

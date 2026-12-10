@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Gallery;
+use App\Models\GalleryPhoto;
 use App\Models\Performance;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,5 +73,36 @@ class GalleryTest extends TestCase
         $this->actingAs($anggota)->get(route('anggota.galleries.index'))->assertOk()->assertSee('Latihan Bersama');
         $this->actingAs($anggota)->get(route('anggota.galleries.show', $gallery))->assertOk();
         $this->actingAs($anggota)->get(route('admin.galleries.index'))->assertForbidden();
+    }
+
+    public function test_pengelola_can_add_and_delete_multiple_photos_on_gallery_detail(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $gallery = Gallery::create([
+            'title' => 'Konser Angklung',
+            'file_path' => 'galleries/cover.jpg',
+            'uploaded_by' => $admin->id,
+        ]);
+
+        $photo1 = UploadedFile::fake()->image('foto1.jpg');
+        $photo2 = UploadedFile::fake()->image('foto2.png');
+
+        $storeResponse = $this->actingAs($admin)->post(route('admin.galleries.photos.store', $gallery), [
+            'photos' => [$photo1, $photo2],
+            'caption' => 'Dokumentasi panggung',
+        ]);
+
+        $storeResponse->assertRedirect(route('admin.galleries.show', $gallery));
+        $this->assertCount(2, $gallery->fresh()->photos);
+
+        $savedPhoto = GalleryPhoto::where('gallery_id', $gallery->id)->firstOrFail();
+        Storage::disk('public')->assertExists($savedPhoto->file_path);
+
+        $deleteResponse = $this->actingAs($admin)->delete(route('admin.galleries.photos.destroy', [$gallery, $savedPhoto]));
+        $deleteResponse->assertRedirect(route('admin.galleries.show', $gallery));
+        $this->assertDatabaseMissing('gallery_photos', ['id' => $savedPhoto->id]);
+        Storage::disk('public')->assertMissing($savedPhoto->file_path);
     }
 }

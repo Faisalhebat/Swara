@@ -41,7 +41,7 @@
                             id="email"
                             name="email"
                             class="form-control @error('email') is-invalid @enderror"
-                            placeholder="nama@sekolah.sch.id"
+                            placeholder="nama@gmail.com"
                             value="{{ old('email') }}"
                             required
                         >
@@ -59,7 +59,7 @@
                             class="form-control @error('password') is-invalid @enderror"
                             placeholder="Minimal 8 karakter"
                             required
-                        >
+                            >
                         <div class="form-hint">Diisi saat pembuatan akun baru.</div>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -75,6 +75,7 @@ class DashboardController extends Controller
 
         // Dashboard Pengelola (admin, pengurus)
         $activeMembersCount = Member::where('membership_status', 'active')->count();
+        $totalMembersCount = Member::count();
         $groupsCount = Group::count();
         $monthlySessionsCount = PracticeSession::whereMonth('practice_date', now()->month)
             ->whereYear('practice_date', now()->year)
@@ -114,6 +115,7 @@ class DashboardController extends Controller
         return view('admin.dashboard.index', compact(
             'user',
             'activeMembersCount',
+            'totalMembersCount',
             'groupsCount',
             'monthlySessionsCount',
             'nextPractice',

@@ -61,12 +61,22 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--swara-border) !important;">
-                <a href="{{ route('admin.practice-sessions.index') }}" class="btn btn-swara-outline">Batal</a>
-                <button type="submit" class="btn btn-swara">
-                    <i class="fa-regular fa-floppy-disk me-2"></i>Simpan Perubahan
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top" style="border-color: var(--swara-border) !important;">
+                <button type="submit" form="delete-practice-session-form" class="btn btn-swara-delete">
+                    <i class="fa-regular fa-trash-can me-2"></i>Hapus Jadwal
                 </button>
+                <div class="d-flex gap-2 ms-auto">
+                    <a href="{{ route('admin.practice-sessions.index') }}" class="btn btn-swara-outline">Batal</a>
+                    <button type="submit" class="btn btn-swara">
+                        <i class="fa-regular fa-floppy-disk me-2"></i>Simpan Perubahan
+                    </button>
+                </div>
             </div>
+        </form>
+
+        <form id="delete-practice-session-form" action="{{ route('admin.practice-sessions.destroy', $practiceSession) }}" method="POST" class="d-none" onsubmit="return confirm('Hapus jadwal latihan ini?')">
+            @csrf
+            @method('DELETE')
         </form>
     </div>
 @endsection

@@ -25,7 +25,17 @@
                 <i class="fa-solid fa-clipboard-check me-2"></i>Catat Absensi Sesi Ini
             </a>
             @if (auth()->user()->role === 'admin')
-                <a href="{{ route('admin.practice-sessions.edit', $practiceSession) }}" class="btn btn-swara-outline">Edit</a>
+                <a href="{{ route('admin.practice-sessions.edit', $practiceSession) }}" class="btn btn-swara-edit">
+                    <i class="fa-regular fa-pen-to-square"></i>Edit
+                </a>
+                <form action="{{ route('admin.practice-sessions.destroy', $practiceSession) }}" method="POST" class="m-0"
+                    onsubmit="return confirm('Hapus jadwal latihan ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-swara-delete">
+                        <i class="fa-regular fa-trash-can"></i>Hapus
+                    </button>
+                </form>
             @endif
         </div>
     </div>

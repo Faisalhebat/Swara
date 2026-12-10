@@ -14,8 +14,9 @@ class GalleryController extends Controller
     public function index(): View
     {
         $galleries = Gallery::with(['uploader', 'performance'])
+            ->withCount('photos')
             ->latest()
-            ->paginate(12);
+            ->paginate(10);
 
         return view('anggota.galleries.index', compact('galleries'));
     }
@@ -25,7 +26,7 @@ class GalleryController extends Controller
      */
     public function show(Gallery $gallery): View
     {
-        $gallery->load(['uploader', 'performance']);
+        $gallery->load(['uploader', 'performance', 'photos']);
 
         return view('anggota.galleries.show', compact('gallery'));
     }

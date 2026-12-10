@@ -37,7 +37,7 @@ class SongController extends Controller
             ->when($origin !== '', fn ($query) => $query->where('origin', $origin))
             ->when(isset($difficulties[$difficulty]), fn ($query) => $query->where('difficulty', $difficulty))
             ->orderBy('title')
-            ->paginate(9)
+            ->paginate(10)
             ->withQueryString();
 
         $origins = Song::query()

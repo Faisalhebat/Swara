@@ -71,7 +71,7 @@
                 <div class="d-flex align-items-start justify-content-between">
                     <div>
                         <div class="text-secondary small mb-1">Kehadiran Terakhir</div>
-                        <div class="h2 fw-bold text-dark mb-1">{{ $latestAttendanceStats['present'] }} / {{ $activeMembersCount }}</div>
+                        <div class="h2 fw-bold text-dark mb-1">{{ $latestAttendanceStats['present'] }} / {{ $totalMembersCount }}</div>
                         <div class="text-secondary small">
                             {{ $latestAttendanceStats['permitted'] }} Izin &bull;
                             {{ $latestAttendanceStats['sick'] }} Sakit &bull;

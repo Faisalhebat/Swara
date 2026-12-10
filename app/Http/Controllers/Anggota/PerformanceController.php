@@ -47,7 +47,7 @@ class PerformanceController extends Controller
                 $query->whereHas('performanceMembers', fn ($memberQuery) => $memberQuery->where('member_id', $member?->id ?? 0));
             })
             ->latest('event_date')
-            ->paginate(8)
+            ->paginate(10)
             ->withQueryString();
 
         return view('anggota.performances.index', compact(

@@ -70,8 +70,22 @@ class PerformanceController extends Controller
         $availableMembers = $members->reject(
             fn (Member $member): bool => $registeredMemberIds->contains($member->id),
         );
+        $availableGroups = $availableMembers
+            ->filter(fn (Member $member): bool => $member->group !== null)
+            ->groupBy('group_id')
+            ->map(function ($groupMembers) {
+                $group = $groupMembers->first()->group;
 
-        return view('admin.performances.show', compact('performance', 'members', 'availableMembers'));
+                return (object) [
+                    'id' => $group->id,
+                    'name' => $group->name,
+                    'available_count' => $groupMembers->count(),
+                ];
+            })
+            ->sortBy('name')
+            ->values();
+
+        return view('admin.performances.show', compact('performance', 'members', 'availableMembers', 'availableGroups'));
     }
 
     public function edit(Performance $performance): View

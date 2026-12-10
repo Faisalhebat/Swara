@@ -7,7 +7,7 @@
 @section('content')
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
-            <h2 class="h2 fw-bold text-dark mb-1">Daftar Evaluasi Kemampuan</h2>
+            <h2 class="h2 fw-bold text-dark mb-1"></h2>
             <p class="text-secondary mb-0">Pantau perkembangan kemampuan anggota berdasarkan hasil evaluasi.</p>
         </div>
         <a href="{{ route('admin.skill-assessments.create') }}" class="btn btn-swara flex-shrink-0">

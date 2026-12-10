@@ -44,9 +44,9 @@
         @endif
     </section>
 
-    <div class="row g-3 mb-3">
+    <div class="row g-3 mb-3 align-items-start">
         <div class="col-12 col-lg-6">
-            <section class="swara-card h-100 p-4" aria-labelledby="team-result-title">
+            <section class="swara-card p-4" aria-labelledby="team-result-title">
                 <h2 id="team-result-title" class="h4 fw-semibold text-dark mb-3">Hasil dan Pencapaian Tim</h2>
                 @if ($performance->result_name || $performance->result_description)
                     @if ($performance->result_name)
@@ -67,29 +67,104 @@
                     </div>
                 </div>
 
-                @if ($errors->has('member_id'))
-                    <div class="alert alert-danger" role="alert">{{ $errors->first('member_id') }}</div>
+                @if ($errors->has('member_id') || $errors->has('member_ids') || $errors->has('group_id'))
+                    <div class="alert alert-danger" role="alert">
+                        {{ $errors->first('member_ids') ?: ($errors->first('group_id') ?: $errors->first('member_id')) }}
+                    </div>
                 @endif
 
                 @if (in_array(auth()->user()->role, ['admin', 'pengurus'], true))
                     @if ($availableMembers->isNotEmpty())
-                        <form action="{{ route('admin.performances.participants.store', $performance) }}" method="POST" class="row g-2 align-items-end mb-4">
-                            @csrf
-                            <div class="col-12 col-sm">
-                                <label for="add-participant" class="form-label fw-semibold">Tambah Anggota</label>
-                                <select id="add-participant" name="member_id" class="form-select" required>
-                                    <option value="">Pilih anggota</option>
+                        <div class="p-3 rounded-3 border mb-4" style="background-color: var(--swara-cream-soft); border-color: var(--swara-border) !important;">
+                            @if ($availableGroups->isNotEmpty())
+                                <form action="{{ route('admin.performances.participants.store', $performance) }}" method="POST" class="row g-2 align-items-end pb-3 mb-3 border-bottom" style="border-color: var(--swara-border) !important;">
+                                    @csrf
+                                    <div class="col-12 col-sm">
+                                        <label for="add-group" class="form-label fw-semibold small text-uppercase text-secondary mb-1">Tambah 1 Kelompok Sekaligus</label>
+                                        <select id="add-group" name="group_id" class="form-select bg-white" required>
+                                            <option value="">Pilih kelompok...</option>
+                                            @foreach ($availableGroups as $group)
+                                                <option value="{{ $group->id }}">
+                                                    {{ $group->name }} ({{ $group->available_count }} anggota)
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-sm-auto d-grid">
+                                        <button type="submit" class="btn btn-swara-outline bg-white">
+                                            <i class="fa-solid fa-users me-1"></i>Tambah Kelompok
+                                        </button>
+                                    </div>
+                                </form>
+                            @endif
+
+                            <form action="{{ route('admin.performances.participants.store', $performance) }}" method="POST" id="multi-participant-form">
+                                @csrf
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <label for="participant-search" class="form-label fw-semibold small text-uppercase text-secondary mb-0">
+                                        Atau Pilih Anggota Manual
+                                    </label>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span id="selected-participant-count" class="badge bg-white text-dark border">0 dipilih</span>
+                                        <button type="button" id="toggle-all-participants" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color: var(--swara-brown);">
+                                            Pilih Semua
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="input-icon mb-2">
+                                    <span class="input-icon-addon">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="participant-search"
+                                        class="form-control form-control-sm bg-white"
+                                        placeholder="Cari nama, kelas, atau kelompok..."
+                                    >
+                                </div>
+
+                                <div id="participant-checklist" class="bg-white border rounded-3 overflow-auto mb-3" style="max-height: 230px; border-color: var(--swara-border) !important;">
                                     @foreach ($availableMembers as $member)
-                                        <option value="{{ $member->id }}" @selected((string) old('member_id') === (string) $member->id)>
-                                            {{ $member->user?->name ?? 'Nama tidak tersedia' }} / {{ $member->group?->name ?? 'Tanpa kelompok' }}
-                                        </option>
+                                        @php
+                                            $memberName = $member->user?->name ?? 'Nama tidak tersedia';
+                                            $memberGroup = $member->group?->name ?? 'Tanpa kelompok';
+                                            $memberClass = $member->class ?: '';
+                                            $searchText = mb_strtolower(trim($memberName . ' ' . $memberGroup . ' ' . $memberClass));
+                                            $isChecked = collect(old('member_ids', []))->contains($member->id);
+                                        @endphp
+                                        <label
+                                            class="participant-option d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom mb-0"
+                                            data-search="{{ $searchText }}"
+                                            style="cursor: pointer; border-color: var(--swara-border) !important; transition: background-color 0.15s ease;"
+                                        >
+                                            <span class="d-flex align-items-center gap-2 min-w-0">
+                                                <input
+                                                    type="checkbox"
+                                                    name="member_ids[]"
+                                                    value="{{ $member->id }}"
+                                                    class="form-check-input participant-checkbox mt-0 flex-shrink-0"
+                                                    @checked($isChecked)
+                                                >
+                                                <span class="text-truncate">
+                                                    <span class="fw-semibold text-dark d-block" style="line-height: 1.25;">{{ $memberName }}</span>
+                                                    @if ($memberClass !== '')
+                                                        <span class="small text-secondary">{{ $memberClass }}</span>
+                                                    @endif
+                                                </span>
+                                            </span>
+                                            <span class="badge bg-light text-secondary border flex-shrink-0">{{ $memberGroup }}</span>
+                                        </label>
                                     @endforeach
-                                </select>
-                            </div>
-                            <div class="col-12 col-sm-auto d-grid">
-                                <button type="submit" class="btn btn-swara">Tambah Peserta</button>
-                            </div>
-                        </form>
+                                </div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" id="submit-participants-btn" class="btn btn-swara">
+                                        <i class="fa-solid fa-user-plus me-1"></i>Tambah Peserta
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     @else
                         <p class="text-secondary small mb-4">Semua anggota sudah terdaftar atau belum ada data anggota.</p>
                     @endif
@@ -146,4 +221,69 @@
             </section>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('participant-search');
+            const options = Array.from(document.querySelectorAll('.participant-option'));
+            const checkboxes = Array.from(document.querySelectorAll('.participant-checkbox'));
+            const countBadge = document.getElementById('selected-participant-count');
+            const toggleAllBtn = document.getElementById('toggle-all-participants');
+
+            if (!options.length) return;
+
+            function syncUI() {
+                const checkedCount = checkboxes.filter(cb => cb.checked).length;
+                if (countBadge) {
+                    countBadge.textContent = checkedCount + ' dipilih';
+                }
+
+                options.forEach(function (option) {
+                    const cb = option.querySelector('.participant-checkbox');
+                    option.style.backgroundColor = cb && cb.checked ? 'var(--swara-cream-soft)' : '';
+                });
+
+                const visibleCheckboxes = options
+                    .filter(opt => !opt.classList.contains('d-none'))
+                    .map(opt => opt.querySelector('.participant-checkbox'))
+                    .filter(Boolean);
+                const allVisibleChecked = visibleCheckboxes.length > 0 && visibleCheckboxes.every(cb => cb.checked);
+
+                if (toggleAllBtn) {
+                    toggleAllBtn.textContent = allVisibleChecked ? 'Batal Pilih' : 'Pilih Semua';
+                }
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', syncUI));
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    const keyword = this.value.trim().toLowerCase();
+                    options.forEach(function (option) {
+                        const text = option.dataset.search || '';
+                        const hidden = keyword !== '' && !text.includes(keyword);
+                        option.classList.toggle('d-none', hidden);
+                        option.classList.toggle('d-flex', !hidden);
+                    });
+                    syncUI();
+                });
+            }
+
+            if (toggleAllBtn) {
+                toggleAllBtn.addEventListener('click', function () {
+                    const visibleCheckboxes = options
+                        .filter(opt => !opt.classList.contains('d-none'))
+                        .map(opt => opt.querySelector('.participant-checkbox'))
+                        .filter(Boolean);
+                    const shouldCheck = !visibleCheckboxes.every(cb => cb.checked);
+                    visibleCheckboxes.forEach(cb => {
+                        cb.checked = shouldCheck;
+                    });
+                    syncUI();
+                });
+            }
+
+            syncUI();
+        });
+    </script>
 @endsection
